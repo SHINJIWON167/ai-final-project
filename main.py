@@ -36,7 +36,34 @@ def 정제(행들, 설정):
             continue
 
         try:
-            값 = int(원값)
+            if 설정["단위"] == "시간" and "~" in 원값:
+                시작_문자열, 종료_문자열 = 원값.split("~")
+                시작_부분 = 시작_문자열.split(":")
+                종료_부분 = 종료_문자열.split(":")
+                if any(
+                    len(부분) != 2 or not 부분.isdigit()
+                    for 부분 in 시작_부분 + 종료_부분
+                ):
+                    raise ValueError
+
+                시작_시, 시작_분 = map(int, 시작_부분)
+                종료_시, 종료_분 = map(int, 종료_부분)
+                if not (
+                    0 <= 시작_시 < 24 and 0 <= 종료_시 < 24
+                    and 0 <= 시작_분 < 60 and 0 <= 종료_분 < 60
+                ):
+                    raise ValueError
+
+                시작_총분 = 시작_시 * 60 + 시작_분
+                종료_총분 = 종료_시 * 60 + 종료_분
+                if 종료_총분 < 시작_총분:
+                    종료_총분 += 24 * 60
+
+                값, 나머지 = divmod(종료_총분 - 시작_총분, 60)
+                if 나머지:
+                    값 += 나머지 / 60
+            else:
+                값 = int(원값)
         except ValueError:
             버림["숫자가 아님"] += 1
             continue
